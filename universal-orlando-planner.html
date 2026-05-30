@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Universal Orlando Resort — Park Planner 2026</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#f0f4f8;color:#1a2744;min-height:100vh}
+:root{
+  --blue:#003087;--blue2:#0057b8;--blue3:#1976d2;--blue-light:#e8f0fc;--blue-mid:#c2d6f5;
+  --ioa:#0047AB;--usf:#C41E3A;--epu:#6D28D9;
+  --card:#ffffff;--card2:#f5f8ff;--card3:#eaf0fb;
+  --border:#d0ddf0;--border2:#b3c6e8;
+  --text:#1a2744;--text2:#4a5e8a;--text3:#8a9abe;
+  --green:#15803d;--orange:#c2410c;--red:#b91c1c;--amber:#b45309;
+  --shadow:0 2px 8px rgba(0,48,135,.08);--shadow2:0 4px 16px rgba(0,48,135,.13);
+}
+
+/* HEADER */
+.header{background:linear-gradient(135deg,#001f5e 0%,#003087 50%,#0057b8 100%);padding:1.75rem 1rem;text-align:center;position:relative;overflow:hidden}
+.header::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 15% 50%,rgba(255,255,255,.08) 0%,transparent 55%),radial-gradient(circle at 85% 30%,rgba(255,255,255,.06) 0%,transparent 45%)}
+.header-inner{position:relative;z-index:1}
+.header-badge{display:inline-block;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.35);border-radius:4px;padding:3px 14px;font-size:10px;color:rgba(255,255,255,.9);letter-spacing:2.5px;font-family:sans-serif;text-transform:uppercase;margin-bottom:8px}
+.header h1{font-size:clamp(1.5rem,5vw,2.5rem);font-weight:700;color:#fff;letter-spacing:-.5px;margin-bottom:4px;text-shadow:0 2px 8px rgba(0,0,0,.2)}
+.header p{font-size:12px;color:rgba(255,255,255,.7);font-family:sans-serif}
+
+/* PARK SELECTOR */
+.park-bar{background:#fff;padding:.75rem 1rem;display:flex;gap:8px;justify-content:center;flex-wrap:wrap;border-bottom:2px solid var(--blue-mid);box-shadow:var(--shadow)}
+.park-btn{padding:7px 16px;border-radius:20px;border:1.5px solid var(--border2);background:#fff;color:var(--text2);font-size:12px;font-weight:600;cursor:pointer;transition:all .2s;font-family:sans-serif;box-shadow:var(--shadow)}
+.park-btn:hover{border-color:var(--blue3);color:var(--blue)}
+.park-btn.active-ioa{background:var(--ioa);border-color:var(--ioa);color:#fff;box-shadow:0 2px 8px rgba(0,71,171,.3)}
+.park-btn.active-usf{background:var(--usf);border-color:var(--usf);color:#fff;box-shadow:0 2px 8px rgba(196,30,58,.3)}
+.park-btn.active-epu{background:var(--epu);border-color:var(--epu);color:#fff;box-shadow:0 2px 8px rgba(109,40,217,.3)}
+.park-btn.active-both{background:var(--blue);border-color:var(--blue);color:#fff;box-shadow:0 2px 8px rgba(0,48,135,.3)}
+
+/* TABS */
+.tab-bar{background:#fff;border-bottom:2px solid var(--blue-mid);overflow-x:auto;white-space:nowrap;-webkit-overflow-scrolling:touch;box-shadow:0 2px 6px rgba(0,48,135,.06)}
+.tab-bar::-webkit-scrollbar{height:3px}
+.tab-bar::-webkit-scrollbar-thumb{background:var(--blue-mid)}
+.tabs-inner{display:inline-flex;min-width:100%;padding:0 .5rem}
+.tab-btn{padding:11px 15px;border:none;background:transparent;color:var(--text3);font-weight:400;font-size:12px;cursor:pointer;border-bottom:2px solid transparent;display:inline-flex;align-items:center;gap:5px;font-family:sans-serif;white-space:nowrap;transition:all .2s;margin-bottom:-2px}
+.tab-btn:hover{color:var(--text2)}
+.tab-btn.active{color:var(--blue);font-weight:700}
+.tab-btn.active-ioa{border-bottom-color:var(--ioa);color:var(--ioa)}
+.tab-btn.active-usf{border-bottom-color:var(--usf);color:var(--usf)}
+.tab-btn.active-epu{border-bottom-color:var(--epu);color:var(--epu)}
+.tab-btn.active-both{border-bottom-color:var(--blue);color:var(--blue)}
+
+/* CONTENT */
+.content{max-width:940px;margin:0 auto;padding:1.25rem 1rem}
+
+/* CARDS */
+.card{background:#fff;border:1px solid var(--border);border-radius:12px;padding:1rem;box-shadow:var(--shadow)}
+.card2{background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:.875rem}
+.section-title{font-size:1.1rem;font-weight:700;color:var(--blue);margin-bottom:1rem}
+
+/* GRID */
+.grid-2{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.grid-3{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.grid-4{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
+.grid-stat{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:8px}
+
+/* BADGES */
+.badge{display:inline-block;font-size:9px;padding:2px 6px;border-radius:4px;font-family:sans-serif;font-weight:600}
+.badge-ioa{background:#dbeafe;color:#1e40af}
+.badge-usf{background:#fee2e2;color:#991b1b}
+.badge-epu{background:#ede9fe;color:#5b21b6}
+.badge-hp{background:#f3e8ff;color:#6d28d9}
+.badge-fam{background:#dcfce7;color:#166534}
+.badge-new{background:#ede9fe;color:#5b21b6}
+.badge-exp{background:#fef3c7;color:#92400e}
+
+/* RIDE CARDS */
+.ride-card{background:#fff;border:1px solid var(--border);border-radius:12px;padding:1rem;cursor:pointer;transition:border-color .2s,box-shadow .2s,transform .1s;box-shadow:var(--shadow)}
+.ride-card:hover{border-color:var(--blue3);box-shadow:var(--shadow2);transform:translateY(-1px)}
+.ride-card.selected{border:1.5px solid var(--blue)}
+.ride-card.selected-ioa{border-color:var(--ioa);box-shadow:0 0 0 3px rgba(0,71,171,.1)}
+.ride-card.selected-usf{border-color:var(--usf);box-shadow:0 0 0 3px rgba(196,30,58,.1)}
+.ride-card.selected-epu{border-color:var(--epu);box-shadow:0 0 0 3px rgba(109,40,217,.1)}
+.ride-name{font-size:13px;font-weight:700;color:var(--text);line-height:1.3;margin-bottom:5px}
+.ride-meta{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.ride-meta span{font-size:11px;font-family:sans-serif}
+.type-chips{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:8px}
+.chip{font-size:10px;background:var(--blue-light);padding:2px 8px;border-radius:4px;color:var(--blue2);font-family:sans-serif;font-weight:500}
+.chip-exp{background:#fef3c7;color:#92400e}
+
+/* RIDE DETAIL */
+.ride-detail{border-top:1px solid var(--border);padding-top:10px;margin-top:6px}
+.detail-desc{font-size:12px;color:var(--text2);line-height:1.6;margin-bottom:10px;font-family:sans-serif}
+.detail-section{margin-bottom:8px}
+.detail-label{font-size:11px;font-weight:700;color:var(--text);margin-bottom:4px;font-family:sans-serif}
+.detail-item{font-size:11px;color:var(--text2);margin-bottom:2px;font-family:sans-serif}
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px}
+.stat-box{background:var(--blue-light);border-radius:8px;padding:7px 9px;border:1px solid var(--blue-mid)}
+.stat-box p:first-child{font-size:10px;color:var(--text3);font-family:sans-serif;margin-bottom:2px}
+.stat-box p:last-child{font-size:13px;font-weight:600;font-family:sans-serif;color:var(--text)}
+.action-row{display:flex;gap:6px;flex-wrap:wrap}
+.btn{padding:6px 12px;font-size:11px;font-family:sans-serif;background:#fff;border:1.5px solid var(--border2);border-radius:8px;color:var(--text2);cursor:pointer;transition:all .15s;font-weight:500}
+.btn:hover{background:var(--blue-light);border-color:var(--blue3);color:var(--blue)}
+.btn-active{background:var(--blue-light);border-color:var(--blue3);color:var(--blue)}
+.btn-done{background:#dcfce7;border-color:#86efac;color:#166534}
+.btn-primary{background:var(--blue);border:none;color:#fff;padding:11px;font-size:13px;font-weight:700;border-radius:10px;width:100%;cursor:pointer;box-shadow:0 3px 10px rgba(0,48,135,.25);transition:background .2s}
+.btn-primary:hover{background:var(--blue2)}
+
+/* FILTERS */
+.filter-panel{background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:1rem;margin-bottom:1rem;display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
+label.check-lbl{display:flex;align-items:center;gap:6px;font-size:12px;font-family:sans-serif;cursor:pointer;color:var(--text2)}
+label.check-lbl:hover{color:var(--text)}
+input[type=range]{width:100%;accent-color:var(--blue)}
+input[type=checkbox]{accent-color:var(--blue);width:14px;height:14px;cursor:pointer}
+input[type=text],select{width:100%;background:#fff;border:1.5px solid var(--border);border-radius:8px;padding:7px 10px;color:var(--text);font-family:sans-serif;font-size:13px}
+input[type=text]:focus,select:focus{outline:none;border-color:var(--blue3);box-shadow:0 0 0 3px rgba(0,87,184,.1)}
+input[type=text]::placeholder{color:var(--text3)}
+select option{background:#fff;color:var(--text)}
+
+/* SEARCH */
+.search-row{display:flex;gap:8px;margin-bottom:1rem;flex-wrap:wrap;align-items:center}
+.search-wrap{flex:1;min-width:180px;position:relative}
+.search-wrap input{padding-left:32px}
+.search-icon{position:absolute;left:10px;top:50%;transform:translateY(-50%);font-size:14px;color:var(--text3)}
+
+/* PARK HERO */
+.park-hero{border-radius:14px;padding:1.25rem;margin-bottom:1rem;box-shadow:var(--shadow)}
+.park-hero-ioa{background:linear-gradient(135deg,rgba(0,71,171,.07),rgba(0,174,239,.04));border:1.5px solid rgba(0,71,171,.2)}
+.park-hero-usf{background:linear-gradient(135deg,rgba(196,30,58,.07),rgba(255,107,53,.04));border:1.5px solid rgba(196,30,58,.2)}
+.park-hero-epu{background:linear-gradient(135deg,rgba(109,40,217,.07),rgba(167,139,250,.04));border:1.5px solid rgba(109,40,217,.2)}
+.park-hero h2{font-size:1.2rem;font-weight:700;color:var(--text)}
+.park-hero p{font-size:12px;color:var(--text2);font-style:italic;font-family:sans-serif}
+.park-stats{display:flex;gap:12px;flex-wrap:wrap;margin-top:8px}
+.park-stat{font-size:12px;color:var(--text2);font-family:sans-serif}
+.new-banner{background:linear-gradient(90deg,rgba(109,40,217,.08),rgba(167,139,250,.04));border:1.5px solid rgba(109,40,217,.25);border-radius:10px;padding:9px 14px;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.new-banner p{font-size:12px;color:#5b21b6;font-family:sans-serif;font-weight:700}
+
+/* LAND CARDS */
+.land-card{background:#fff;border:1px solid var(--border);border-radius:10px;padding:1rem;box-shadow:var(--shadow);transition:box-shadow .2s}
+.land-card:hover{box-shadow:var(--shadow2)}
+.land-name{font-size:13px;font-weight:700;color:var(--text);margin-bottom:3px}
+.land-theme{font-size:11px;color:var(--text3);font-style:italic;font-family:sans-serif;margin-bottom:5px}
+.land-desc{font-size:12px;color:var(--text2);line-height:1.5;font-family:sans-serif;margin-bottom:6px}
+.land-footer{font-size:11px;color:var(--text3);font-family:sans-serif}
+
+/* COMPARE TABLE */
+.compare-table{width:100%;border-collapse:collapse;font-family:sans-serif;font-size:13px}
+.compare-table th{padding:11px 10px;background:var(--blue-light);font-weight:600;color:var(--blue);border-bottom:2px solid var(--blue-mid);text-align:center}
+.compare-table th:first-child{text-align:left}
+.compare-table td{padding:9px 10px;border-bottom:1px solid var(--border);text-align:center;color:var(--text)}
+.compare-table td:first-child{text-align:left;color:var(--text2);font-weight:500}
+.compare-table tr:hover{background:var(--blue-light)}
+
+/* PLANNER */
+.plan-q{background:#fff;border:1px solid var(--border);border-radius:10px;padding:1rem;margin-bottom:10px;box-shadow:var(--shadow)}
+.plan-q label{font-size:12px;font-weight:700;display:block;margin-bottom:8px;font-family:sans-serif;color:var(--text)}
+.bool-row{display:flex;gap:8px}
+.bool-btn{flex:1;padding:8px;font-size:12px;font-family:sans-serif;background:#fff;border:1.5px solid var(--border);border-radius:8px;color:var(--text2);cursor:pointer;transition:all .15s;font-weight:500}
+.bool-btn:hover{border-color:var(--blue3);color:var(--blue)}
+.bool-btn.sel{background:var(--blue-light);border-color:var(--blue3);color:var(--blue);font-weight:700}
+
+/* ITINERARY */
+.it-item{display:flex;align-items:center;gap:10px;background:#fff;border:1.5px solid var(--border);border-radius:10px;padding:10px 12px;cursor:grab;transition:all .15s;margin-bottom:6px;box-shadow:var(--shadow)}
+.it-item:hover{border-color:var(--blue3);box-shadow:var(--shadow2)}
+.it-item.drag-over{border-color:var(--blue);background:var(--blue-light)}
+.it-item.done{border-color:#86efac;background:#f0fdf4}
+.it-num{font-size:13px;font-weight:700;color:var(--text3);min-width:22px;font-family:sans-serif}
+.it-info{flex:1;min-width:0}
+.it-name{font-size:13px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:sans-serif}
+.it-sub{font-size:11px;color:var(--text2);font-family:sans-serif}
+.stat-card-mini{background:#fff;border:1px solid var(--border);border-radius:10px;padding:10px;text-align:center;box-shadow:var(--shadow)}
+.stat-card-mini p:first-child{font-size:10px;color:var(--text2);font-family:sans-serif}
+.stat-card-mini p:last-child{font-size:1.3rem;font-weight:700;font-family:sans-serif;color:var(--blue)}
+
+/* RESULTS */
+.result-item{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--border);border-radius:10px;padding:9px 12px;margin-bottom:6px;box-shadow:var(--shadow)}
+.result-item.top{background:linear-gradient(90deg,#fffbeb,#fff);border-color:#fbbf24}
+.result-item.top3{background:var(--blue-light)}
+.result-num{font-size:14px;font-weight:700;min-width:24px;font-family:sans-serif}
+.result-info{flex:1}
+.result-name{font-size:13px;font-weight:600;color:var(--text);font-family:sans-serif}
+.result-sub{font-size:11px;color:var(--text2);font-family:sans-serif}
+
+/* DINING */
+.dining-card{background:#fff;border:1px solid var(--border);border-radius:12px;padding:1rem;border-top-width:3px;box-shadow:var(--shadow)}
+.dining-name{font-size:13px;font-weight:700;color:var(--text);margin-bottom:4px}
+.menu-pill{font-size:10px;background:var(--blue-light);padding:2px 9px;border-radius:20px;color:var(--blue2);font-family:sans-serif;display:inline-block;margin:2px;font-weight:500}
+
+/* STRATEGY */
+.strat-card{background:#fff;border:1px solid var(--border);border-radius:12px;padding:1.25rem;border-left-width:4px;box-shadow:var(--shadow)}
+.strat-title{font-size:13px;font-weight:700;color:var(--text);margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.strat-list{padding-left:1.2rem;font-size:12px;color:var(--text2);font-family:sans-serif;line-height:2}
+
+/* EXPERT */
+.expert-item{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--border);border-radius:10px;padding:10px 14px;margin-bottom:6px;transition:all .15s;box-shadow:var(--shadow)}
+.expert-item:hover{border-color:var(--blue3);box-shadow:var(--shadow2)}
+.expert-item.top3{background:var(--blue-light);border-color:var(--blue-mid)}
+.expert-rank{font-size:16px;min-width:28px;font-family:sans-serif}
+.expert-info{flex:1}
+.expert-name{font-size:13px;font-weight:700;color:var(--text);font-family:sans-serif;margin-bottom:2px;display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.expert-sub{font-size:11px;color:var(--text2);font-family:sans-serif}
+.expert-thrill{text-align:right;min-width:60px}
+.expert-thrill p:first-child{font-size:13px;font-weight:700;font-family:sans-serif}
+.expert-thrill p:last-child{font-size:10px;color:var(--text3);font-family:sans-serif}
+.expert-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:1rem}
+.etab{font-size:11px;padding:6px 12px;font-family:sans-serif;background:#fff;border:1.5px solid var(--border);border-radius:8px;color:var(--text2);cursor:pointer;transition:all .15s;font-weight:500}
+.etab:hover{border-color:var(--blue3);color:var(--blue)}
+.etab.active{background:var(--blue);border-color:var(--blue);color:#fff;box-shadow:0 2px 8px rgba(0,48,135,.2)}
+
+/* EMPTY STATE */
+.empty{text-align:center;padding:3rem;background:var(--blue-light);border-radius:12px;color:var(--text2);border:1px solid var(--blue-mid)}
+.empty-icon{font-size:2.5rem;margin-bottom:8px}
+.empty p{font-family:sans-serif;font-size:14px;color:var(--text2)}
+
+/* NEXT REC */
+.next-rec{background:var(--blue-light);border:1.5px solid var(--blue-mid);border-radius:10px;padding:10px 14px;margin-bottom:1rem;display:flex;justify-content:space-between;align-items:center}
+.next-rec p:first-child{font-size:11px;color:var(--text2);font-family:sans-serif}
+.next-rec p:last-child{font-size:13px;font-weight:700;font-family:sans-serif;color:var(--blue)}
+
+/* FOOTER */
+.footer{text-align:center;padding:1.75rem;border-top:2px solid var(--blue-mid);margin-top:2rem;background:#fff}
+.footer p{font-size:11px;color:var(--text3);font-family:sans-serif;line-height:1.9}
+
+.hidden{display:none}
+
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:#f0f4f8}
+::-webkit-scrollbar-thumb{background:var(--blue-mid);border-radius:3px}
+
+@media(max-width:500px){
+  .header h1{font-size:1.4rem}
+  .grid-2,.grid-3{grid-template-columns:1fr}
+  .stat-grid{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-inner">
+    <div><span class="header-badge">Universal Orlando Resort</span></div>
+    <h1>🎢 Park Planner</h1>
+    <p>Islands of Adventure · Universal Studios Florida · Epic Universe · 2026</p>
+  </div>
+</div>
+
+<div class="park-bar">
+  <button class="park-btn active-both" onclick="setPark('both',this)">🎡 All Parks</button>
+  <button class="park-btn" onclick="setPark('ioa',this)">🏝️ Islands of Adventure</button>
+  <button class="park-btn" onclick="setPark('usf',this)">🎬 Universal Studios</button>
+  <button class="park-btn" onclick="setPark('epu',this)">🌌 Epic Universe</button>
+</div>
+
+<div class="tab-bar">
+  <div class="tabs-inner">
+    <button class="tab-btn active active-both" onclick="setTab('explore',this)">🗺️ Explore</button>
+    <button class="tab-btn" onclick="setTab('rides',this)">🚀 Rides</button>
+    <button class="tab-btn" onclick="setTab('compare',this)">⚖️ Compare</button>
+    <button class="tab-btn" onclick="setTab('planner',this)">📅 Planner</button>
+    <button class="tab-btn" onclick="setTab('itinerary',this)">✅ Itinerary</button>
+    <button class="tab-btn" onclick="setTab('dining',this)">🍴 Dining</button>
+    <button class="tab-btn" onclick="setTab('strategy',this)">♟️ Strategy</button>
+    <button class="tab-btn" onclick="setTab('expert',this)">⭐ Expert</button>
+  </div>
+</div>
+
+<div class="content">
+
+<!-- EXPLORE -->
+<div id="tab-explore"><div id="explore-content"></div></div>
+
+<!-- RIDES -->
+<div id="tab-rides" class="hidden">
+  <div class="search-row">
+    <div class="search-wrap">
+      <span class="search-icon">🔍</span>
+      <input type="text" id="ride-search" placeholder="Search rides..." oninput="renderRides()">
+    </div>
+    <button class="btn" onclick="toggleFilters()">🎛️ Filters <span id="filter-arrow">▼</span></button>
+  </div>
+  <div id="filter-panel" class="filter-panel hidden">
+    <div>
+      <label style="font-size:12px;color:var(--text2);font-family:sans-serif;display:block;margin-bottom:4px;font-weight:600">Max Thrill: <span id="thrill-val">10</span>/10</label>
+      <input type="range" min="1" max="10" value="10" id="thrill-filter" oninput="document.getElementById('thrill-val').textContent=this.value;renderRides()">
+    </div>
+    <div style="display:flex;flex-direction:column;gap:6px">
+      <label class="check-lbl"><input type="checkbox" id="f-family" onchange="renderRides()"> Family Friendly</label>
+      <label class="check-lbl"><input type="checkbox" id="f-coaster" onchange="renderRides()"> Roller Coasters</label>
+      <label class="check-lbl"><input type="checkbox" id="f-water" onchange="renderRides()"> Water Rides</label>
+      <label class="check-lbl"><input type="checkbox" id="f-screen" onchange="renderRides()"> Screen-Based</label>
+      <label class="check-lbl"><input type="checkbox" id="f-hp" onchange="renderRides()"> Harry Potter</label>
+      <label class="check-lbl"><input type="checkbox" id="f-express" onchange="renderRides()"> Express Pass</label>
+    </div>
+    <div>
+      <label style="font-size:12px;color:var(--text2);font-family:sans-serif;display:block;margin-bottom:4px;font-weight:600">Location</label>
+      <select id="f-indoor" onchange="renderRides()">
+        <option value="">Any</option>
+        <option value="indoor">Indoor Only</option>
+        <option value="outdoor">Outdoor Only</option>
+      </select>
+      <button class="btn" style="margin-top:8px;width:100%;font-size:11px" onclick="resetFilters()">Reset Filters</button>
+    </div>
+  </div>
+  <p id="rides-count" style="font-size:12px;color:var(--text2);margin-bottom:.75rem;font-family:sans-serif"></p>
+  <div id="rides-grid" class="grid-2"></div>
+</div>
+
+<!-- COMPARE -->
+<div id="tab-compare" class="hidden">
+  <p style="font-size:13px;color:var(--text2);margin-bottom:1rem;font-family:sans-serif">Select up to 2 rides to compare side by side across all three parks.</p>
+  <div id="compare-picker" style="margin-bottom:1rem">
+    <p style="font-size:12px;font-weight:700;margin-bottom:8px;font-family:sans-serif;color:var(--text)">Quick pick:</p>
+    <div id="compare-quick" style="display:flex;flex-wrap:wrap;gap:6px"></div>
+  </div>
+  <div id="compare-result"></div>
+</div>
+
+<!-- PLANNER -->
+<div id="tab-planner" class="hidden">
+  <div id="planner-form">
+    <p class="section-title">Personalized Trip Planner</p>
+    <div id="planner-qs"></div>
+    <button class="btn-primary" onclick="runPlanner()">Generate My Plan ↗</button>
+  </div>
+  <div id="planner-result" class="hidden"></div>
+</div>
+
+<!-- ITINERARY -->
+<div id="tab-itinerary" class="hidden">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem">
+    <p class="section-title" style="margin:0">My Itinerary</p>
+    <div style="display:flex;gap:6px">
+      <button class="btn" onclick="getNextRide()">🎲 What Next?</button>
+      <button class="btn" onclick="clearItinerary()">Clear</button>
+    </div>
+  </div>
+  <div id="next-rec-bar" class="hidden next-rec">
+    <div><p>Recommended Next:</p><p id="next-rec-name">—</p></div>
+    <div style="display:flex;gap:6px">
+      <button class="btn" onclick="addNextRide()">+ Add</button>
+      <button class="btn" onclick="dismissNext()">✕</button>
+    </div>
+  </div>
+  <div id="it-stats" class="grid-4" style="margin-bottom:1rem"></div>
+  <div id="it-list"></div>
+</div>
+
+<!-- DINING -->
+<div id="tab-dining" class="hidden">
+  <p class="section-title">Dining Explorer</p>
+  <div id="dining-grid" class="grid-2"></div>
+</div>
+
+<!-- STRATEGY -->
+<div id="tab-strategy" class="hidden">
+  <p class="section-title">Crowd Strategy Guide</p>
+  <div id="strategy-grid" class="grid-2"></div>
+</div>
+
+<!-- EXPERT -->
+<div id="tab-expert" class="hidden">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;flex-wrap:wrap;gap:8px">
+    <p class="section-title" style="margin:0">Expert Dashboard</p>
+  </div>
+  <div class="expert-tabs">
+    <button class="etab active" onclick="setExpert('overall',this)">Overall Top 12</button>
+    <button class="etab" onclick="setExpert('thrill',this)">Thrill Rides</button>
+    <button class="etab" onclick="setExpert('family',this)">Family</button>
+    <button class="etab" onclick="setExpert('hp',this)">Harry Potter</button>
+    <button class="etab" onclick="setExpert('epu',this)">Epic Universe</button>
+    <button class="etab" onclick="setExpert('first',this)">First Visit</button>
+  </div>
+  <div id="expert-list"></div>
+  <div style="margin-top:2rem;background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:1.25rem">
+    <p style="font-size:13px;font-weight:700;margin-bottom:12px;font-family:sans-serif;color:var(--blue)">📊 Park Stats Snapshot</p>
+    <div id="expert-stats" class="grid-stat"></div>
+  </div>
+</div>
+
+</div><!-- /content -->
+
+<div class="footer">
+  <p>Universal Orlando Resort Planner · Islands of Adventure · Universal Studios Florida · Epic Universe · 2026<br>
+  Always verify height requirements, hours &amp; availability directly with Universal Orlando</p>
+</div>
+
+<script>
+// ==================== DATA ====================
+const PARKS={
+  ioa:{id:"ioa",name:"Islands of Adventure",emoji:"🏝️",tagline:"Where Every Island Holds a New Adventure",color:"#0047AB",
+    lands:[
+      {id:"marvel",name:"Marvel Super Hero Island",theme:"Marvel Comics",desc:"Home to adrenaline-pumping thrills featuring your favorite Marvel heroes. Epic roller coasters and superhero encounters await."},
+      {id:"toon",name:"Toon Lagoon",theme:"Comic Strips",desc:"Step into the Sunday comics with beloved cartoon characters and splashy water rides through colorful storybook settings."},
+      {id:"jurassic",name:"Jurassic Park",theme:"Dinosaurs",desc:"Journey back 65 million years. Encounter dinosaurs up close and brave one of the world's most thrilling water rides."},
+      {id:"wizarding-hog",name:"Wizarding World – Hogsmeade",theme:"Harry Potter",desc:"The magical village of Hogsmeade comes to life with Butterbeer, Hogwarts Castle, and immersive wizarding experiences.",hp:true},
+      {id:"lost-continent",name:"The Lost Continent",theme:"Mythology & Fantasy",desc:"Ancient myths and mystical creatures inhabit this enchanting realm of legends and epic storytelling."},
+      {id:"seuss",name:"Seuss Landing",theme:"Dr. Seuss",desc:"The whimsical world of Dr. Seuss explodes with color and imagination — perfect for the whole family."},
+    ]},
+  usf:{id:"usf",name:"Universal Studios Florida",emoji:"🎬",tagline:"Ride the Movies",color:"#C41E3A",
+    lands:[
+      {id:"production-central",name:"Production Central",theme:"Blockbuster Films",desc:"Hollywood magic meets high-octane thrills. Experience rides based on iconic film franchises right at the park entrance."},
+      {id:"new-york",name:"New York",theme:"New York City",desc:"The streets of New York come alive with iconic architecture, entertainment, and the legendary Revenge of the Mummy."},
+      {id:"san-francisco",name:"San Francisco",theme:"The Bay Area",desc:"Waterfront atmosphere with dining, entertainment, and attractions inspired by the City by the Bay."},
+      {id:"wizarding-diagon",name:"Wizarding World – Diagon Alley",theme:"Harry Potter",desc:"Hidden behind an ordinary London facade lies Diagon Alley. Don't miss the Hogwarts Express!",hp:true},
+      {id:"world-expo",name:"World Expo",theme:"Future World",desc:"A retro-futuristic vision of tomorrow featuring some of Universal's most iconic experiences including Men in Black."},
+      {id:"springfield",name:"Springfield: Home of The Simpsons",theme:"The Simpsons",desc:"D'oh! Welcome to Springfield, where Homer, Bart, and the whole family await."},
+      {id:"hollywood-usf",name:"Hollywood",theme:"Classic Hollywood",desc:"The Golden Age of Hollywood shines bright with classic architecture, star-studded attractions, and beloved characters."},
+    ]},
+  epu:{id:"epu",name:"Epic Universe",emoji:"🌌",tagline:"The Most Epic Theme Park on Earth — Opened May 2025",color:"#6D28D9",
+    lands:[
+      {id:"celestial-park",name:"Celestial Park",theme:"Cosmos & Stargazing",desc:"The stunning central hub of Epic Universe — a grand, beautifully landscaped park filled with celestial theming and the Stardust Racers coaster."},
+      {id:"ministry-of-magic",name:"Wizarding World – Ministry of Magic",theme:"Harry Potter (Fantastic Beasts Era)",desc:"Step into 1920s Paris and the Ministry of Magic. The most breathtaking Wizarding World ever built.",hp:true},
+      {id:"super-nintendo",name:"Super Nintendo World",theme:"Nintendo / Mario",desc:"Power-Up Band in hand, jump into the Mushroom Kingdom! Mario Kart, Donkey Kong, Yoshi, and interactive Power-Up challenges."},
+      {id:"isle-of-berk",name:"How to Train Your Dragon – Isle of Berk",theme:"DreamWorks Dragons",desc:"Welcome to the Viking village of Berk! Train alongside Hiccup and Toothless through coasters, boat rides, and dragon encounters."},
+      {id:"dark-universe",name:"Dark Universe",theme:"Universal Classic Monsters",desc:"Enter the shadowy village of Darkmoor where Dracula, the Wolfman, Frankenstein's Monster, and more lurk in gothic grandeur."},
+    ]}
+};
+
+const RIDES=[
+  {id:"velocoaster",park:"ioa",land:"jurassic",name:"Jurassic World VelociCoaster",type:"roller-coaster",thrill:10,height:51,family:false,express:true,motion:4,duration:115,wait:75,indoor:false,hp:false,desc:"The apex predator of roller coasters. Zero to 70mph, multiple inversions including a 360° barrel roll over the lagoon.",reasons:["Fastest coaster in Florida at 70 mph","Incredible inversions including top hat element","Beautiful scenery over the lagoon"],avoid:["Heart conditions","Back/neck problems","Motion sickness sufferers"]},
+  {id:"hagrids",park:"ioa",land:"wizarding-hog",name:"Hagrid's Magical Creatures Motorbike Adventure",type:"dark-ride",thrill:8,height:48,family:false,express:false,motion:3,duration:300,wait:120,indoor:false,hp:true,desc:"Join Hagrid on a multi-launch journey through the Forbidden Forest. Widely regarded as one of the best theme park attractions on Earth.",reasons:["Multiple story beats and surprises","Stunning set pieces and creatures","Multi-launch with unique motorbike seating"],avoid:["Cannot skip line with Express Pass","Single rider may wait separately"]},
+  {id:"hulk",park:"ioa",land:"marvel",name:"The Incredible Hulk Coaster",type:"roller-coaster",thrill:9,height:54,family:false,express:true,motion:4,duration:150,wait:45,indoor:false,hp:false,desc:"Launch from 0 to 40 mph in 2 seconds into seven inversions. The Hulk's signature ROAR makes this an unforgettable experience.",reasons:["Zero-to-launch intensity","Seven inversions","Classic icon of IOA"],avoid:["Heart conditions","Neck/back issues","Pregnant guests"]},
+  {id:"spiderman",park:"ioa",land:"marvel",name:"The Amazing Adventures of Spider-Man",type:"screen-based",thrill:6,height:40,family:true,express:true,motion:5,duration:450,wait:30,indoor:true,hp:false,desc:"An HD 4K 3D screen-and-physical hybrid dark ride. Swing through New York City battling super villains alongside Spidey.",reasons:["Groundbreaking ride technology","Immersive storytelling","Great for most ages"],avoid:["Severe motion sickness"]},
+  {id:"doctor-doom",park:"ioa",land:"marvel",name:"Doctor Doom's Fearfall",type:"thrill-ride",thrill:8,height:52,family:false,express:true,motion:3,duration:60,wait:20,indoor:false,hp:false,desc:"Blast 185 feet into the sky then plummet back to earth in this super-powered drop tower.",reasons:["Stunning views from the top","Intense launch","Short duration means multiple rides"],avoid:["Fear of heights","Heart conditions"]},
+  {id:"flight-hippogriff",park:"ioa",land:"wizarding-hog",name:"Flight of the Hippogriff",type:"roller-coaster",thrill:6,height:36,family:true,express:true,motion:2,duration:60,wait:45,indoor:false,hp:true,desc:"A family coaster with spectacular views of Hogsmeade and Hogwarts Castle. The perfect introduction to coasters.",reasons:["Magical views of Hogwarts","Great starter coaster","Bow to Buckbeak before boarding!"],avoid:["Absolute beginners to coasters"]},
+  {id:"forbidden-journey",park:"ioa",land:"wizarding-hog",name:"Harry Potter and the Forbidden Journey",type:"screen-based",thrill:7,height:48,family:false,express:true,motion:8,duration:480,wait:60,indoor:true,hp:true,desc:"Soar with Harry over Hogwarts in this groundbreaking ride through the castle. The queue itself is a jaw-dropping attraction.",reasons:["Breathtaking Hogwarts castle queue","Flying sensation is unique","Beloved HP characters throughout"],avoid:["High motion sickness risk","Claustrophobia"]},
+  {id:"jurassic-river",park:"ioa",land:"jurassic",name:"Jurassic Park River Adventure",type:"water-ride",thrill:7,height:42,family:true,express:true,motion:2,duration:360,wait:40,indoor:false,hp:false,desc:"Float past dinosaurs before a terrifying T-Rex encounter and an 85-foot plunge. You WILL get soaked.",reasons:["Iconic 85-foot drop","Incredible dinosaur animatronics","Refreshing on hot days"],avoid:["Want to stay dry","Fear of heights"]},
+  {id:"pteranadon-flyers",park:"ioa",land:"jurassic",name:"Pteranodon Flyers",type:"thrill-ride",thrill:3,height:null,family:true,express:false,motion:1,duration:120,wait:30,indoor:false,hp:false,desc:"A slow swing-wing ride above Jurassic Park with lovely aerial views.",reasons:["Unique aerial view","Perfect for young children","Gentle and relaxing"],avoid:["Adults without children (limited access)","Thrill seekers"]},
+  {id:"popeye",park:"ioa",land:"toon",name:"Popeye & Bluto's Bilge-Rat Barges",type:"water-ride",thrill:6,height:42,family:true,express:true,motion:3,duration:300,wait:35,indoor:false,hp:false,desc:"A spinning raft ride through roaring rapids. Guaranteed to soak every passenger.",reasons:["Ultimate cooling ride on hot days","Fun family group experience","Lots of laughs"],avoid:["Not wanting to get wet","Very young children"]},
+  {id:"dudley",park:"ioa",land:"toon",name:"Dudley Do-Right's Ripsaw Falls",type:"water-ride",thrill:6,height:44,family:true,express:true,motion:2,duration:300,wait:30,indoor:false,hp:false,desc:"A classic flume ride based on the cartoon with a final 75-foot plunge.",reasons:["75-foot drop finish","Classic cartoon theming","Great family water ride"],avoid:["Staying dry","Small children"]},
+  {id:"cats-in-the-hat",park:"ioa",land:"seuss",name:"The Cat in the Hat",type:"dark-ride",thrill:2,height:null,family:true,express:true,motion:3,duration:360,wait:20,indoor:true,hp:false,desc:"Spin through the story of the Cat in the Hat in this beloved family dark ride full of color and whimsy.",reasons:["Perfect for toddlers and kids","Colorful and fun","No height requirement"],avoid:["Motion sensitive guests (spinning)"]},
+  {id:"hogwarts-express-ioa",park:"ioa",land:"wizarding-hog",name:"Hogwarts Express (Hogsmeade)",type:"dark-ride",thrill:4,height:null,family:true,express:false,motion:2,duration:600,wait:40,indoor:true,hp:true,desc:"Board the Hogwarts Express at Hogsmeade Station for a unique journey filled with surprises. Requires park-to-park ticket.",reasons:["Different story than King's Cross direction","Essential HP experience"],avoid:["Those without park-to-park tickets"]},
+  {id:"rip-ride-rockit",park:"usf",land:"production-central",name:"Hollywood Rip Ride Rockit",type:"roller-coaster",thrill:9,height:51,family:false,express:true,motion:4,duration:90,wait:45,indoor:false,hp:false,desc:"Choose your personal soundtrack on this non-inverting coaster with a massive first hill and a unique X-coaster element.",reasons:["Choose your own music","Incredible vertical lift hill","Great city views at the top"],avoid:["Heart conditions","Back/neck issues","Motion sickness"]},
+  {id:"escape-gringotts",park:"usf",land:"wizarding-diagon",name:"Harry Potter and the Escape from Gringotts",type:"screen-based",thrill:7,height:42,family:true,express:true,motion:6,duration:480,wait:70,indoor:true,hp:true,desc:"Navigate the vaults of Gringotts Bank alongside Harry, Ron, and Hermione. A thrilling blend of coaster and screen-based adventure.",reasons:["Outstanding Diagon Alley queue","Fire and water effects","Accessible to most guests"],avoid:["Moderate motion sickness risk"]},
+  {id:"hogwarts-express-usf",park:"usf",land:"wizarding-diagon",name:"Hogwarts Express (King's Cross)",type:"dark-ride",thrill:4,height:null,family:true,express:false,motion:2,duration:600,wait:40,indoor:true,hp:true,desc:"Depart from Platform 9¾ through a stunning immersive experience. Requires park-to-park ticket.",reasons:["Stunning storytelling","Required for full HP experience","Unique each direction"],avoid:["Those without park-to-park tickets"]},
+  {id:"mummy",park:"usf",land:"new-york",name:"Revenge of the Mummy",type:"roller-coaster",thrill:8,height:48,family:false,express:true,motion:4,duration:180,wait:40,indoor:true,hp:false,desc:"A classic indoor psychological roller coaster with fire effects, darkness, and surprises around every corner.",reasons:["Classic Universal icon","Intense in the dark","Fire and scare effects"],avoid:["Fear of dark","Motion sickness"]},
+  {id:"transformers",park:"usf",land:"production-central",name:"Transformers: The Ride-3D",type:"screen-based",thrill:7,height:40,family:true,express:true,motion:6,duration:450,wait:35,indoor:true,hp:false,desc:"Join the Autobots in an epic battle against the Decepticons. Massive 3D screens and physical effects create total immersion.",reasons:["Highly immersive ride system","Spectacular effects","Great family thrill"],avoid:["Motion sickness prone guests"]},
+  {id:"simpsons-ride",park:"usf",land:"springfield",name:"The Simpsons Ride",type:"screen-based",thrill:6,height:40,family:true,express:true,motion:7,duration:480,wait:30,indoor:true,hp:false,desc:"Join the Simpsons family at Krustyland for a hilarious and chaotic simulator adventure.",reasons:["Hilarious Simpsons humor","Fun for fans and newcomers"],avoid:["High motion sickness risk","Very young children"]},
+  {id:"men-in-black",park:"usf",land:"world-expo",name:"Men in Black Alien Attack",type:"dark-ride",thrill:5,height:42,family:true,express:true,motion:3,duration:300,wait:25,indoor:true,hp:false,desc:"Train as an MIB Agent and blast aliens throughout New York City. Score points and compete against your vehicle.",reasons:["Interactive shooter gameplay","Competitive fun","Suitable for most ages"],avoid:["Non-competitive guests who get frustrated"]},
+  {id:"despicable-me",park:"usf",land:"production-central",name:"Despicable Me Minion Mayhem",type:"screen-based",thrill:4,height:40,family:true,express:true,motion:5,duration:420,wait:25,indoor:true,hp:false,desc:"Get shrunk to Minion size and join Gru's family in this hilarious motion simulator adventure.",reasons:["Adorable for kids","Fun story with film characters"],avoid:["Motion sensitive guests"]},
+  {id:"e-t",park:"usf",land:"hollywood-usf",name:"E.T. Adventure",type:"dark-ride",thrill:2,height:null,family:true,express:true,motion:1,duration:420,wait:15,indoor:true,hp:false,desc:"A true Universal classic. Fly with E.T. through a magical journey to save his home planet.",reasons:["Classic and nostalgic","No height restriction","Gentle and beautiful"],avoid:["Thrill seekers"]},
+  {id:"race-through-ny",park:"usf",land:"new-york",name:"Race Through New York Starring Jimmy Fallon",type:"screen-based",thrill:5,height:40,family:true,express:true,motion:6,duration:360,wait:20,indoor:true,hp:false,desc:"Race Jimmy Fallon through New York City in this virtual reality adventure.",reasons:["Comfortable virtual queuing","Fun and accessible","Air-conditioned lounge"],avoid:["Motion sickness prone guests"]},
+  {id:"stardust-racers",park:"epu",land:"celestial-park",name:"Stardust Racers",type:"roller-coaster",thrill:9,height:48,family:false,express:true,motion:4,duration:120,wait:80,indoor:false,hp:false,desc:"A dual-tracked racing multi-launch coaster — two trains launch simultaneously and race each other through intertwined tracks. Epic Universe's headline thrill ride.",reasons:["Unique dueling/racing coaster format","Multiple launches with intense airtime","Stunning celestial-themed setting"],avoid:["Heart conditions","Back/neck issues","Motion sickness"]},
+  {id:"battle-ministry",park:"epu",land:"ministry-of-magic",name:"Harry Potter and the Battle at the Ministry",type:"dark-ride",thrill:7,height:40,family:true,express:true,motion:5,duration:420,wait:90,indoor:true,hp:true,desc:"Battle alongside wizards to stop Dolores Umbridge in this technologically groundbreaking dark ride set in 1920s Paris and the Ministry of Magic.",reasons:["Most immersive HP attraction to date","Fantastic Beasts era Paris setting is stunning","Accessible height requirement for families"],avoid:["Moderate motion sickness risk"]},
+  {id:"mario-kart",park:"epu",land:"super-nintendo",name:"Mario Kart: Bowser's Challenge",type:"screen-based",thrill:5,height:40,family:true,express:true,motion:4,duration:360,wait:75,indoor:true,hp:false,desc:"Strap on an AR headset and race through iconic Mario Kart courses. Collect coins, throw shells, and compete to win the Cup!",reasons:["Unique AR headset technology","Competitive and replayable","Incredible Nintendo theming throughout queue"],avoid:["Those who get motion sickness from AR"]},
+  {id:"donkey-kong",park:"epu",land:"super-nintendo",name:"Donkey Kong Mine Cart Madness",type:"roller-coaster",thrill:7,height:40,family:true,express:true,motion:3,duration:150,wait:60,indoor:false,hp:false,desc:"A thrilling family coaster with innovative screen technology that makes it appear your mine cart is leaping over broken track gaps.",reasons:["Jaw-dropping visual illusion tech","Perfect blend of thrill and family accessibility","Great for Nintendo fans of all ages"],avoid:["Those wary of optical illusions","Younger toddlers"]},
+  {id:"yoshis-adventure",park:"epu",land:"super-nintendo",name:"Yoshi's Adventure",type:"dark-ride",thrill:2,height:null,family:true,express:true,motion:1,duration:420,wait:30,indoor:false,hp:false,desc:"Glide through the Mushroom Kingdom on Yoshi's back in this gentle omnimover ride. Perfect for tiny guests.",reasons:["No height requirement","Beautiful Mushroom Kingdom scenery","Perfect first ride for toddlers"],avoid:["Thrill seekers"]},
+  {id:"hiccups-wing-gliders",park:"epu",land:"isle-of-berk",name:"Hiccup's Wing Gliders",type:"roller-coaster",thrill:7,height:40,family:true,express:true,motion:3,duration:180,wait:65,indoor:false,hp:false,desc:"A multi-launch family coaster where you soar alongside Hiccup and Toothless over the Isle of Berk.",reasons:["Multi-launch with great pacing","Spectacular Isle of Berk scenery","Great family thrill coaster"],avoid:["Very young children","Those who dislike heights"]},
+  {id:"fyre-drill",park:"epu",land:"isle-of-berk",name:"Fyre Drill",type:"water-ride",thrill:5,height:null,family:true,express:true,motion:2,duration:300,wait:45,indoor:false,hp:false,desc:"An interactive boat ride where both sides of the vessel have water cannons. Train your dragon by competing against nearby boats!",reasons:["Highly interactive and competitive","No height requirement","Great family cooling ride"],avoid:["Wanting to stay dry"]},
+  {id:"dragon-racers-rally",park:"epu",land:"isle-of-berk",name:"Dragon Racer's Rally",type:"thrill-ride",thrill:6,height:48,family:false,express:true,motion:4,duration:120,wait:40,indoor:false,hp:false,desc:"A Sky Fly flat ride where individual riders control the orientation of their dragon. Go mild or go wild.",reasons:["Unique rider-controlled experience","Great views of Isle of Berk","Replayable — every ride is different"],avoid:["Those prone to motion sickness","Under 48\" guests"]},
+  {id:"monsters-unchained",park:"epu",land:"dark-universe",name:"Monsters Unchained: The Frankenstein Experiment",type:"dark-ride",thrill:8,height:40,family:false,express:true,motion:6,duration:360,wait:70,indoor:true,hp:false,desc:"A KUKA-arm dark ride through Dr. Frankenstein's laboratory gone terribly wrong. Encounter Dracula, the Wolfman, the Mummy, and more.",reasons:["Groundbreaking KUKA-arm ride system","Incredible classic monster practical effects","Genuinely suspenseful and atmospheric"],avoid:["Young children — genuinely scary","Moderate-high motion sickness risk"]},
+  {id:"curse-of-werewolf",park:"epu",land:"dark-universe",name:"Curse of the Werewolf",type:"roller-coaster",thrill:6,height:42,family:true,express:true,motion:3,duration:150,wait:35,indoor:false,hp:false,desc:"A multi-launch spinning roller coaster set in the gothic village of Darkmoor. Spin through forests and past eerie architecture.",reasons:["Fun spinning adds unpredictability","Great dark gothic theming","Good family-friendly thrill option"],avoid:["Spinning sensitive guests"]},
+  {id:"constellation-carousel",park:"epu",land:"celestial-park",name:"Constellation Carousel",type:"dark-ride",thrill:1,height:null,family:true,express:true,motion:1,duration:120,wait:15,indoor:false,hp:false,desc:"A beautifully designed Milky Way-themed carousel with a unique figure-eight path. Stunning lights, constellation motifs, and music.",reasons:["No height requirement","Gorgeous celestial theming","Perfect for all ages"],avoid:["Thrill seekers"]},
+];
+
+const DINING=[
+  {id:"three-broomsticks",park:"ioa",land:"wizarding-hog",name:"Three Broomsticks",cuisine:"British/American",price:"$$",type:"quick",menu:["Butterbeer","Great Feast","Pumpkin Juice"],hp:true},
+  {id:"hogs-head",park:"ioa",land:"wizarding-hog",name:"Hog's Head Pub",cuisine:"British Pub",price:"$$",type:"quick",menu:["Butterbeer","Hog's Head Brew","Pumpkin Fizz"],hp:true},
+  {id:"mythos",park:"ioa",land:"lost-continent",name:"Mythos Restaurant",cuisine:"Global/Mediterranean",price:"$$$",type:"table",menu:["Grilled Salmon","Lamb Chops","Creative cocktails"],hp:false},
+  {id:"thunder-falls",park:"ioa",land:"jurassic",name:"Thunder Falls Terrace",cuisine:"American BBQ",price:"$$",type:"quick",menu:["Rotisserie Chicken","Ribs","Corn on the Cob"],hp:false},
+  {id:"leaky-cauldron",park:"usf",land:"wizarding-diagon",name:"The Leaky Cauldron",cuisine:"British Pub Food",price:"$$",type:"quick",menu:["Butterbeer","Cottage Pie","Treacle Fudge"],hp:true},
+  {id:"florean",park:"usf",land:"wizarding-diagon",name:"Florean Fortescue's Ice-Cream Parlour",cuisine:"Ice Cream",price:"$",type:"quick",menu:["Butterbeer Ice Cream","Sticky Toffee Pudding","Earl Grey & Lavender"],hp:true},
+  {id:"toothsome",park:"usf",land:"production-central",name:"Toothsome Chocolate Emporium",cuisine:"American/Desserts",price:"$$$",type:"table",menu:["Signature Milkshakes","The Lady Grey","Truffle Mac & Cheese"],hp:false},
+  {id:"fast-food-blvd",park:"usf",land:"springfield",name:"Fast Food Boulevard",cuisine:"American (Simpsons themed)",price:"$$",type:"quick",menu:["Krusty Burger","Clogger Burger","Duff Beer","Lard Lad Donuts"],hp:false},
+  {id:"berk-hall",park:"epu",land:"isle-of-berk",name:"The Great Hall of Berk",cuisine:"Viking Feast / American",price:"$$",type:"quick",menu:["Dragon-smoked Meats","Viking Bread Bowl","Fishbone Fries"],hp:false},
+  {id:"luigi-cafe",park:"epu",land:"super-nintendo",name:"Luigi's Café",cuisine:"Italian/American",price:"$$",type:"quick",menu:["Mushroom Kingdom Pasta","Mario Fire Flower Burger","Toadstool Tiramisu"],hp:false},
+  {id:"ministry-cafe",park:"epu",land:"ministry-of-magic",name:"La Marmite de la Sorcière",cuisine:"French Wizarding Café",price:"$$",type:"quick",menu:["Paris-style Butterbeer","French Onion Wizarding Soup","Croissant Sandwich"],hp:true},
+  {id:"darkmoor-tavern",park:"epu",land:"dark-universe",name:"Darkmoor Tavern",cuisine:"Gothic European / American",price:"$$",type:"quick",menu:["Monster Mash Bowl","Wolfman Wings","Dark & Stormy Cocktail"],hp:false},
+];
+
+const STRATEGY=[
+  {icon:"🌅",title:"Rope Drop Strategy",color:"#d97706",tips:["Arrive 45 mins before official open","Epic Universe: head straight to Stardust Racers or Battle at the Ministry","IOA: Hagrid's Motorbike is a rope-drop essential","USF: Gringotts or Mummy are best early"]},
+  {icon:"⏰",title:"Best Times to Visit",color:"#0047AB",tips:["9–11am: Lowest waits at all parks","1–4pm: Peak crowds — use Express Pass now","After 6pm: Evening crowds thin out dramatically","Epic Universe currently has highest demand — plan extra time"]},
+  {icon:"🏆",title:"One-Day Best Of",color:"#15803d",tips:["Morning (IOA): Hagrid's → VelociCoaster → Forbidden Journey","Midday (USF): Gringotts → Mummy → Hogwarts Express","Afternoon (EPU): Stardust Racers → Battle at Ministry → Mario Kart","Evening: Monsters Unchained + Hiccup's Wing Gliders"]},
+  {icon:"📅",title:"Three-Day Strategy",color:"#6D28D9",tips:["Day 1 (IOA): Hagrid's → Hulk → HP Hogsmeade → VelociCoaster","Day 2 (USF): Gringotts → Mummy → Simpsons → Diagon Alley","Day 3 (Epic Universe): Power-Up Bands, all 5 worlds, full day","Use park-to-park pass for Hogwarts Express between IOA and USF"]},
+  {icon:"✨",title:"Epic Universe Tips",color:"#5b21b6",tips:["Get a Power-Up Band at Super Nintendo World for interactive gameplay","Stardust Racers and Hiccup's Wing Gliders are top rope-drop priorities","Ministry of Magic is worth any wait — best HP attraction ever built","Dark Universe and Isle of Berk have shorter waits than Nintendo/HP lands"]},
+  {icon:"🌧️",title:"Rainy Day Tips",color:"#4a5e8a",tips:["Epic Universe has mostly outdoor lands — shelter under Celestial Park hub","IOA indoor: Forbidden Journey, Spider-Man, Cat in the Hat","USF indoor: nearly all major rides — best rainy-day park","Carry a poncho — umbrellas are restricted on rides"]},
+];
+
+// ==================== STATE ====================
+let state={park:"both",tab:"explore",selectedRide:null,compareList:[],itinerary:[],completed:new Set(),favorites:new Set(),plannerAnswers:{},expertView:"overall",nextRide:null,filtersVisible:false};
+
+// ==================== HELPERS ====================
+function thrillColor(t){return t>=9?"#b91c1c":t>=7?"#c2410c":t>=5?"#b45309":"#15803d"}
+function thrillLabel(t){return t>=9?"Extreme":t>=7?"High":t>=5?"Moderate":"Mild"}
+function motionLabel(m){return m>=7?"Very High":m>=5?"High":m>=3?"Moderate":"Low"}
+function parkLabel(p){return p==="ioa"?"🏝️ IOA":p==="usf"?"🎬 USF":"🌌 EPU"}
+function allLands(){return [...PARKS.ioa.lands,...PARKS.usf.lands,...PARKS.epu.lands]}
+function getLandName(id){const l=allLands().find(l=>l.id===id);return l?l.name:""}
+function parkColor(){return{ioa:"#0047AB",usf:"#C41E3A",epu:"#6D28D9",both:"#003087"}[state.park]||"#003087"}
+function filteredRides(){
+  const q=(document.getElementById("ride-search")||{}).value||"";
+  const thr=parseInt((document.getElementById("thrill-filter")||{}).value||10);
+  const fam=(document.getElementById("f-family")||{}).checked;
+  const coast=(document.getElementById("f-coaster")||{}).checked;
+  const water=(document.getElementById("f-water")||{}).checked;
+  const screen=(document.getElementById("f-screen")||{}).checked;
+  const hp=(document.getElementById("f-hp")||{}).checked;
+  const exp=(document.getElementById("f-express")||{}).checked;
+  const ind=(document.getElementById("f-indoor")||{}).value||"";
+  return RIDES.filter(r=>{
+    if(state.park!=="both"&&r.park!==state.park) return false;
+    if(q&&!r.name.toLowerCase().includes(q.toLowerCase())) return false;
+    if(r.thrill>thr) return false;
+    if(fam&&!r.family) return false;
+    if(coast&&r.type!=="roller-coaster") return false;
+    if(water&&r.type!=="water-ride") return false;
+    if(screen&&r.type!=="screen-based") return false;
+    if(hp&&!r.hp) return false;
+    if(exp&&!r.express) return false;
+    if(ind==="indoor"&&!r.indoor) return false;
+    if(ind==="outdoor"&&r.indoor) return false;
+    return true;
+  });
+}
+
+// ==================== PARK / TAB ====================
+function setPark(p,btn){
+  state.park=p;
+  document.querySelectorAll(".park-btn").forEach(b=>{b.className="park-btn"});
+  btn.className="park-btn active-"+p;
+  document.querySelectorAll(".tab-btn.active").forEach(b=>{b.className="tab-btn active active-"+p});
+  render();
+}
+function setTab(t,btn){
+  state.tab=t;state.selectedRide=null;
+  document.querySelectorAll(".tab-btn").forEach(b=>{b.className=b===btn?"tab-btn active active-"+state.park:"tab-btn"});
+  document.querySelectorAll("[id^='tab-']").forEach(el=>el.classList.add("hidden"));
+  document.getElementById("tab-"+t).classList.remove("hidden");
+  render();
+}
+function render(){
+  const t=state.tab;
+  if(t==="explore") renderExplore();
+  else if(t==="rides") renderRides();
+  else if(t==="compare") renderCompare();
+  else if(t==="planner") renderPlanner();
+  else if(t==="itinerary") renderItinerary();
+  else if(t==="dining") renderDining();
+  else if(t==="strategy") renderStrategy();
+  else if(t==="expert") renderExpert();
+}
+
+// ==================== EXPLORE ====================
+function renderExplore(){
+  const parks=state.park==="both"?["ioa","usf","epu"]:[state.park];
+  let html="";
+  parks.forEach(pid=>{
+    const pk=PARKS[pid];
+    const pRides=RIDES.filter(r=>r.park===pid);
+    if(pid==="epu") html+=`<div class="new-banner"><span style="font-size:18px">✨</span><p>NEW — Epic Universe opened May 22, 2025. The most ambitious theme park ever built!</p></div>`;
+    html+=`<div class="park-hero park-hero-${pid}">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px">
+        <span style="font-size:1.8rem">${pk.emoji}</span>
+        <div><h2 style="font-size:1.2rem;font-weight:700;color:var(--text)">${pk.name}</h2>
+        <p style="font-size:12px;color:var(--text2);font-style:italic;font-family:sans-serif">${pk.tagline}</p></div>
+      </div>
+      <div class="park-stats">
+        <span class="park-stat">🎢 ${pRides.length} Attractions</span>
+        <span class="park-stat">⚡ ${pRides.filter(r=>r.hp).length} Harry Potter</span>
+        <span class="park-stat">🌊 ${pRides.filter(r=>r.type==="water-ride").length} Water Rides</span>
+        <span class="park-stat">🗺️ ${pk.lands.length} Lands/Worlds</span>
+      </div>
+    </div>
+    <div class="grid-3" style="margin-bottom:2rem">`;
+    pk.lands.forEach(land=>{
+      const lRides=RIDES.filter(r=>r.park===pid&&r.land===land.id);
+      html+=`<div class="land-card" style="border-left:3px solid ${pk.color}">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:4px">
+          <p class="land-name">${land.name}</p>
+          <div style="display:flex;gap:3px">
+            ${land.hp?'<span class="badge badge-hp">⚡ HP</span>':""}
+            ${land.id==="super-nintendo"?'<span class="badge" style="background:#fee2e2;color:#991b1b">🍄 Nintendo</span>':""}
+          </div>
+        </div>
+        <p class="land-theme">${land.theme}</p>
+        <p class="land-desc">${land.desc}</p>
+        <p class="land-footer">${lRides.length} attractions · ${lRides.filter(r=>r.family).length} family-friendly</p>
+      </div>`;
+    });
+    html+="</div>";
+  });
+  document.getElementById("explore-content").innerHTML=html;
+}
+
+// ==================== RIDES ====================
+function renderRides(){
+  const rides=filteredRides();
+  document.getElementById("rides-count").textContent=`${rides.length} rides shown`;
+  let html="";
+  rides.forEach(r=>{
+    const sel=state.selectedRide===r.id;
+    const tc=thrillColor(r.thrill);
+    html+=`<div class="ride-card${sel?" selected selected-"+r.park:""}" onclick="toggleRide('${r.id}')">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px">
+        <div style="flex:1">
+          <div style="display:flex;gap:4px;flex-wrap:wrap;margin-bottom:4px">
+            <span class="badge badge-${r.park}">${r.park==="ioa"?"IOA":r.park==="usf"?"USF":"EPU"}</span>
+            ${r.hp?'<span class="badge badge-hp">⚡ HP</span>':""}
+            ${r.family?'<span class="badge badge-fam">Family</span>':""}
+            ${r.park==="epu"?'<span class="badge badge-new">✨ NEW</span>':""}
+          </div>
+          <p class="ride-name">${r.name}</p>
+        </div>
+        <button onclick="event.stopPropagation();toggleFav('${r.id}')" style="background:none;border:none;cursor:pointer;font-size:17px;color:${state.favorites.has(r.id)?"#ef4444":"#cbd5e1"};margin-left:6px" title="Favorite">♥</button>
+      </div>
+      <div class="ride-meta">
+        <span style="color:${tc};font-weight:700;font-family:sans-serif;font-size:11px">⚡ ${thrillLabel(r.thrill)}</span>
+        <span style="color:var(--text2);font-family:sans-serif;font-size:11px">⏱ ~${r.wait}m wait</span>
+        ${r.height?`<span style="color:var(--text2);font-family:sans-serif;font-size:11px">📏 ${r.height}"</span>`:""}
+      </div>
+      <div class="type-chips">
+        <span class="chip">${r.type.replace(/-/g," ")}</span>
+        <span class="chip">${r.indoor?"Indoor":"Outdoor"}</span>
+        ${r.express?'<span class="chip chip-exp">⚡ Express</span>':""}
+      </div>
+      ${sel?`<div class="ride-detail">
+        <p class="detail-desc">${r.desc}</p>
+        <div class="detail-section">
+          <p class="detail-label">✅ Top Reasons:</p>
+          ${r.reasons.map(x=>`<p class="detail-item">• ${x}</p>`).join("")}
+        </div>
+        <div class="detail-section">
+          <p class="detail-label">⚠️ Who Should Avoid:</p>
+          ${r.avoid.map(x=>`<p class="detail-item">• ${x}</p>`).join("")}
+        </div>
+        <div class="stat-grid">
+          <div class="stat-box"><p>Thrill</p><p style="color:${tc}">${r.thrill}/10</p></div>
+          <div class="stat-box"><p>Motion Sickness</p><p>${motionLabel(r.motion)}</p></div>
+          <div class="stat-box"><p>Duration</p><p>${Math.floor(r.duration/60)}m ${r.duration%60}s</p></div>
+          <div class="stat-box"><p>Wait Est.</p><p>~${r.wait} min</p></div>
+        </div>
+        <div class="action-row">
+          <button class="btn" onclick="event.stopPropagation();addToItinerary('${r.id}')">+ Itinerary</button>
+          <button class="btn${state.compareList.includes(r.id)?" btn-active":""}" onclick="event.stopPropagation();toggleCompareBtn('${r.id}')">⚖️ Compare</button>
+          <button class="btn${state.completed.has(r.id)?" btn-done":""}" onclick="event.stopPropagation();toggleDone('${r.id}')">
+            ${state.completed.has(r.id)?"✅ Done":"Mark Done"}
+          </button>
+        </div>
+      </div>`:""}
+    </div>`;
+  });
+  document.getElementById("rides-grid").innerHTML=html||`<div class="empty"><div class="empty-icon">🔍</div><p>No rides match your filters</p></div>`;
+}
+function toggleRide(id){state.selectedRide=state.selectedRide===id?null:id;renderRides();}
+function toggleFav(id){state.favorites.has(id)?state.favorites.delete(id):state.favorites.add(id);renderRides();}
+function toggleDone(id){state.completed.has(id)?state.completed.delete(id):state.completed.add(id);renderRides();renderItinerary();}
+function addToItinerary(id){if(!state.itinerary.includes(id))state.itinerary.push(id);renderItinerary();}
+function toggleFilters(){state.filtersVisible=!state.filtersVisible;document.getElementById("filter-panel").classList.toggle("hidden",!state.filtersVisible);document.getElementById("filter-arrow").textContent=state.filtersVisible?"▲":"▼";}
+function resetFilters(){
+  document.getElementById("ride-search").value="";
+  document.getElementById("thrill-filter").value=10;
+  document.getElementById("thrill-val").textContent="10";
+  ["f-family","f-coaster","f-water","f-screen","f-hp","f-express"].forEach(id=>{document.getElementById(id).checked=false});
+  document.getElementById("f-indoor").value="";
+  renderRides();
+}
+
+// ==================== COMPARE ====================
+function renderCompare(){
+  const quickRides=RIDES.filter(r=>state.park==="both"||r.park===state.park).slice(0,18);
+  document.getElementById("compare-quick").innerHTML=quickRides.map(r=>`<button class="btn${state.compareList.includes(r.id)?" btn-active":""}" onclick="toggleCompareBtn('${r.id}')">${r.name}</button>`).join("");
+  const cRides=state.compareList.map(id=>RIDES.find(r=>r.id===id)).filter(Boolean);
+  if(cRides.length===2){
+    const rows=[
+      ["Park",r=>parkLabel(r.park)],
+      ["Type",r=>r.type.replace(/-/g," ")],
+      ["Thrill Level",r=>`<span style="color:${thrillColor(r.thrill)};font-weight:700">${r.thrill}/10 ${thrillLabel(r.thrill)}</span>`],
+      ["Height Req.",r=>r.height?r.height+'"':"None"],
+      ["Family Friendly",r=>r.family?"✅ Yes":"❌ No"],
+      ["Express Pass",r=>r.express?"✅ Yes":"❌ No"],
+      ["Motion Sickness",r=>motionLabel(r.motion)],
+      ["Duration",r=>`${Math.floor(r.duration/60)}m ${r.duration%60}s`],
+      ["Est. Wait",r=>`~${r.wait} min`],
+      ["Location",r=>r.indoor?"Indoor":"Outdoor"],
+      ["Harry Potter",r=>r.hp?"⚡ Yes":"No"],
+      ["New 2025",r=>r.park==="epu"?"✨ Yes":"No"],
+    ];
+    let thtml=`<div style="overflow-x:auto;border-radius:10px;border:1px solid var(--border);box-shadow:var(--shadow)"><table class="compare-table">
+      <thead><tr><th>Category</th><th>${cRides[0].name}</th><th>${cRides[1].name}</th></tr></thead><tbody>`;
+    rows.forEach(([label,fn])=>{thtml+=`<tr><td>${label}</td><td>${fn(cRides[0])}</td><td>${fn(cRides[1])}</td></tr>`;});
+    thtml+=`</tbody></table></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-top:1.5rem">
+      ${cRides.map(r=>`<div class="card2"><p style="font-size:13px;font-weight:700;color:var(--text);margin-bottom:6px">${r.name}</p>
+        <p style="font-size:12px;color:var(--text2);font-family:sans-serif;line-height:1.55">${r.desc}</p></div>`).join("")}
+    </div>
+    <button class="btn" style="margin-top:1rem" onclick="state.compareList=[];renderCompare()">Clear Comparison</button>`;
+    document.getElementById("compare-result").innerHTML=thtml;
+  } else {
+    document.getElementById("compare-result").innerHTML=`<div class="empty">
+      <div class="empty-icon">⚖️</div>
+      <p>Select ${2-cRides.length} more ride${cRides.length===1?"":"s"} to compare</p>
+      ${cRides.length===1?`<p style="margin-top:6px;font-weight:700;color:var(--blue)">${cRides[0].name} selected ✓</p>`:""}
+    </div>`;
+  }
+}
+function toggleCompareBtn(id){
+  if(state.compareList.includes(id)) state.compareList=state.compareList.filter(x=>x!==id);
+  else if(state.compareList.length<2) state.compareList.push(id);
+  else state.compareList=[state.compareList[1],id];
+  renderCompare();
+}
+
+// ==================== PLANNER ====================
+function renderPlanner(){
+  if(document.getElementById("planner-qs").innerHTML===""){
+    const QS=[
+      {id:"age",q:"What's your age range?",type:"select",opts:["Under 12","12–17","18–30","31–50","50+"]},
+      {id:"days",q:"How many days do you have?",type:"select",opts:["1 Day","2 Days","3+ Days"]},
+      {id:"children",q:"Traveling with young children (under 10)?",type:"bool"},
+      {id:"hp_fan",q:"Are you a Harry Potter fan?",type:"bool"},
+      {id:"thrill",q:"Are you a thrill seeker?",type:"bool"},
+      {id:"motion",q:"Any motion sickness concerns?",type:"bool"},
+      {id:"water",q:"Are you open to water rides?",type:"bool"},
+      {id:"express",q:"Will you be using Express Pass?",type:"bool"},
+    ];
+    let html="";
+    QS.forEach(q=>{
+      html+=`<div class="plan-q"><label>${q.q}</label>`;
+      if(q.type==="select"){
+        html+=`<select onchange="state.plannerAnswers['${q.id}']=this.value" style="font-family:sans-serif;font-size:12px">
+          <option value="">Select...</option>${q.opts.map(o=>`<option value="${o}">${o}</option>`).join("")}</select>`;
+      } else {
+        html+=`<div class="bool-row">
+          <button class="bool-btn" id="pq-${q.id}-yes" onclick="setPlannerBool('${q.id}','yes')">Yes ✓</button>
+          <button class="bool-btn" id="pq-${q.id}-no" onclick="setPlannerBool('${q.id}','no')">No</button>
+        </div>`;
+      }
+      html+="</div>";
+    });
+    document.getElementById("planner-qs").innerHTML=html;
+  }
+}
+function setPlannerBool(id,val){
+  state.plannerAnswers[id]=val;
+  document.getElementById("pq-"+id+"-yes").className="bool-btn"+(val==="yes"?" sel":"");
+  document.getElementById("pq-"+id+"-no").className="bool-btn"+(val==="no"?" sel":"");
+}
+function runPlanner(){
+  const a=state.plannerAnswers;
+  let rides=RIDES.filter(r=>state.park==="both"||r.park===state.park);
+  const score=r=>{
+    let s=0;
+    if(a.hp_fan==="yes"&&r.hp) s+=4;
+    if(a.thrill==="yes"&&r.thrill>=8) s+=3;
+    if(a.thrill!=="yes"&&r.thrill>=8) s-=2;
+    if(a.children==="yes"&&r.family) s+=3;
+    if(a.children==="yes"&&!r.family) s-=2;
+    if(a.motion==="yes"&&r.type==="screen-based"&&r.motion>5) s-=3;
+    if(a.water==="yes"&&r.type==="water-ride") s+=2;
+    if(a.water!=="yes"&&r.type==="water-ride") s-=1;
+    return s;
+  };
+  const ranked=rides.map(r=>({...r,score:score(r)})).sort((a,b)=>b.score-a.score);
+  const sections=[["🌅 Morning Strategy (rope drop)",ranked.slice(0,4)],["☀️ Afternoon Strategy",ranked.slice(4,8)],["🌙 Evening Strategy",ranked.slice(8,12)]];
+  let html=`<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem"><p class="section-title" style="margin:0">Your Personalized Plan</p><button class="btn" onclick="resetPlanner()">↺ Redo</button></div>`;
+  sections.forEach(([label,rs])=>{
+    html+=`<div style="margin-bottom:1.5rem"><p style="font-size:13px;font-weight:700;margin-bottom:8px;font-family:sans-serif;color:var(--blue)">${label}</p>`;
+    rs.forEach((r,i)=>{
+      html+=`<div style="display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--border);border-radius:10px;padding:9px 12px;margin-bottom:6px;box-shadow:var(--shadow)">
+        <span style="font-size:14px;font-weight:700;color:var(--text3);min-width:20px;font-family:sans-serif">${i+1}</span>
+        <div style="flex:1"><p style="font-size:13px;font-weight:600;font-family:sans-serif;color:var(--text)">${r.name}</p>
+        <p style="font-size:11px;color:var(--text2);font-family:sans-serif">${parkLabel(r.park)} · ~${r.wait}m wait</p></div>
+        <span style="font-size:11px;font-weight:700;color:${thrillColor(r.thrill)};font-family:sans-serif">${r.thrill}/10</span>
+        <button class="btn" onclick="addToItinerary('${r.id}')">+ Add</button>
+      </div>`;
+    });
+    html+="</div>";
+  });
+  html+=`<div class="card2" style="border:1px solid var(--border)"><p style="font-size:13px;font-weight:700;margin-bottom:8px;font-family:sans-serif;color:var(--blue)">💡 Tips for Your Visit</p>
+  <ul style="padding-left:1.2rem;font-size:12px;color:var(--text2);font-family:sans-serif;line-height:2">
+    ${a.hp_fan==="yes"?"<li>🧙 HP tip: Hogsmeade (IOA) → Hogwarts Express → Diagon Alley (USF) → Ministry of Magic (EPU)</li>":""}
+    ${a.express==="yes"?"<li>⚡ Save Express Pass for 1–4 PM peak hours when queues are longest</li>":""}
+    ${a.motion==="yes"?"<li>🤢 Eat light, choose back/middle seats, and take breaks between screen rides</li>":""}
+    ${a.children==="yes"?"<li>👧 Epic Universe's Isle of Berk and Super Nintendo World are spectacular for kids</li>":""}
+    <li>🌅 Arrive 45 mins before official park open for rope drop advantage</li>
+    <li>📱 Download the Universal app for virtual queuing, mobile orders, and Power-Up Bands (EPU)</li>
+    ${a.days==="1 Day"?"<li>⚠️ One day is very tight across all three parks — prioritize your top 2 must-dos per park</li>":""}
+  </ul></div>`;
+  document.getElementById("planner-form").classList.add("hidden");
+  document.getElementById("planner-result").classList.remove("hidden");
+  document.getElementById("planner-result").innerHTML=html;
+}
+function resetPlanner(){
+  state.plannerAnswers={};
+  document.getElementById("planner-form").classList.remove("hidden");
+  document.getElementById("planner-result").classList.add("hidden");
+  document.getElementById("planner-qs").innerHTML="";
+  renderPlanner();
+}
+
+// ==================== ITINERARY ====================
+let dragSrc=null;
+function renderItinerary(){
+  const rides=state.itinerary.map(id=>RIDES.find(r=>r.id===id)).filter(Boolean);
+  const doneInIt=[...state.completed].filter(id=>state.itinerary.includes(id)).length;
+  const totalTime=Math.round(rides.reduce((s,r)=>s+r.duration/60+r.wait,0));
+  document.getElementById("it-stats").innerHTML=`
+    <div class="stat-card-mini"><p>Rides</p><p>${rides.length}</p></div>
+    <div class="stat-card-mini"><p>Est. Time</p><p>${totalTime}m</p></div>
+    <div class="stat-card-mini"><p>Done</p><p>${doneInIt}</p></div>
+    <div class="stat-card-mini"><p>Remaining</p><p>${rides.length-doneInIt}</p></div>`;
+  if(rides.length===0){
+    document.getElementById("it-list").innerHTML=`<div class="empty"><div class="empty-icon">✅</div><p>No rides in itinerary yet</p><p style="font-size:12px;margin-top:4px">Add rides from the Rides tab or Planner</p></div>`;
+    return;
+  }
+  let html="";
+  rides.forEach((r,i)=>{
+    const done=state.completed.has(r.id);
+    html+=`<div class="it-item${done?" done":""}" draggable="true"
+      ondragstart="dragSrc=${i}"
+      ondragover="event.preventDefault();this.classList.add('drag-over')"
+      ondragleave="this.classList.remove('drag-over')"
+      ondrop="event.preventDefault();this.classList.remove('drag-over');dropItem(${i})">
+      <span style="color:var(--text3);font-size:12px;user-select:none">⠿</span>
+      <span class="it-num">${i+1}</span>
+      <div class="it-info">
+        <p class="it-name">${done?"✅ ":""}${r.name}</p>
+        <p class="it-sub">${parkLabel(r.park)} · ~${r.wait}m wait</p>
+      </div>
+      <button class="btn" onclick="toggleDone('${r.id}')">${done?"↩️":"✓"}</button>
+      <button class="btn" onclick="removeFromItinerary('${r.id}')">✕</button>
+    </div>`;
+  });
+  html+=`<p style="font-size:11px;color:var(--text3);margin-top:8px;font-family:sans-serif">💡 Drag rides to reorder your day</p>`;
+  document.getElementById("it-list").innerHTML=html;
+}
+function dropItem(toIdx){if(dragSrc===null||dragSrc===toIdx)return;const moved=state.itinerary.splice(dragSrc,1)[0];state.itinerary.splice(toIdx,0,moved);dragSrc=null;renderItinerary();}
+function removeFromItinerary(id){state.itinerary=state.itinerary.filter(x=>x!==id);renderItinerary();}
+function clearItinerary(){if(confirm("Clear itinerary?"))state.itinerary=[];renderItinerary();}
+function getNextRide(){
+  const remaining=RIDES.filter(r=>!state.completed.has(r.id)&&(state.park==="both"||r.park===state.park));
+  if(!remaining.length){document.getElementById("next-rec-bar").classList.add("hidden");return;}
+  const lastDone=[...state.completed].map(id=>RIDES.find(r=>r.id===id)).filter(Boolean);
+  const lastThrill=lastDone.length?lastDone[lastDone.length-1].thrill:5;
+  state.nextRide=remaining.sort((a,b)=>Math.abs(a.thrill-lastThrill)-Math.abs(b.thrill-lastThrill))[0];
+  document.getElementById("next-rec-name").textContent=state.nextRide.name+" · "+parkLabel(state.nextRide.park);
+  document.getElementById("next-rec-bar").classList.remove("hidden");
+}
+function addNextRide(){if(state.nextRide&&!state.itinerary.includes(state.nextRide.id))state.itinerary.push(state.nextRide.id);dismissNext();renderItinerary();}
+function dismissNext(){state.nextRide=null;document.getElementById("next-rec-bar").classList.add("hidden");}
+
+// ==================== DINING ====================
+function renderDining(){
+  const items=DINING.filter(d=>state.park==="both"||d.park===state.park);
+  const topColor=d=>d.hp?"#7c3aed":d.type==="table"?"#b45309":d.park==="epu"?"#6D28D9":"#0047AB";
+  document.getElementById("dining-grid").innerHTML=items.map(d=>`
+    <div class="dining-card" style="border-top-color:${topColor(d)}">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:4px">
+        <p class="dining-name">${d.name}</p>
+        <span style="font-size:11px;color:var(--text2);font-family:sans-serif;font-weight:600">${d.price}</span>
+      </div>
+      <div style="display:flex;gap:4px;flex-wrap:wrap;margin-bottom:8px">
+        <span class="chip">${d.cuisine}</span>
+        <span class="chip" style="${d.type==="table"?"background:#fef3c7;color:#92400e":"background:#dcfce7;color:#166534"}">${d.type==="table"?"Table Service":"Quick Service"}</span>
+        ${d.hp?'<span class="badge badge-hp">⚡ HP</span>':""}
+        ${d.park==="epu"?'<span class="badge badge-epu">✨ EPU</span>':""}
+      </div>
+      <p style="font-size:11px;font-weight:700;color:var(--text2);font-family:sans-serif;margin-bottom:4px">Recommended:</p>
+      <div>${d.menu.map(m=>`<span class="menu-pill">${m}</span>`).join("")}</div>
+      <p style="font-size:11px;color:var(--text3);font-family:sans-serif;margin-top:8px">${d.park==="ioa"?"🏝️ IOA":d.park==="usf"?"🎬 USF":"🌌 Epic Universe"} · ${getLandName(d.land)}</p>
+    </div>`).join("");
+}
+
+// ==================== STRATEGY ====================
+function renderStrategy(){
+  document.getElementById("strategy-grid").innerHTML=STRATEGY.map(s=>`
+    <div class="strat-card" style="border-left-color:${s.color}">
+      <p class="strat-title"><span style="font-size:18px">${s.icon}</span> ${s.title}</p>
+      <ul class="strat-list">${s.tips.map(t=>`<li>${t}</li>`).join("")}</ul>
+    </div>`).join("");
+}
+
+// ==================== EXPERT ====================
+const EXPERT_VIEWS={
+  overall:{fn:()=>[...RIDES].sort((a,b)=>(b.thrill+(10-b.motion)*.3)-(a.thrill+(10-a.motion)*.3)).slice(0,12)},
+  thrill:{fn:()=>[...RIDES].filter(r=>r.thrill>=8).sort((a,b)=>b.thrill-a.thrill)},
+  family:{fn:()=>[...RIDES].filter(r=>r.family).sort((a,b)=>b.thrill-a.thrill)},
+  hp:{fn:()=>RIDES.filter(r=>r.hp)},
+  epu:{fn:()=>RIDES.filter(r=>r.park==="epu").sort((a,b)=>b.thrill-a.thrill)},
+  first:{fn:()=>RIDES.filter(r=>["hagrids","velocoaster","forbidden-journey","escape-gringotts","hulk","mummy","spiderman","stardust-racers","battle-ministry","mario-kart","monsters-unchained","donkey-kong"].includes(r.id))},
+};
+function setExpert(v,btn){
+  state.expertView=v;
+  document.querySelectorAll(".etab").forEach(b=>b.className="etab");
+  btn.className="etab active";
+  renderExpertList();
+}
+function renderExpert(){renderExpertList();renderExpertStats();}
+function renderExpertList(){
+  const rides=EXPERT_VIEWS[state.expertView].fn().filter(r=>state.park==="both"||r.park===state.park);
+  document.getElementById("expert-list").innerHTML=rides.map((r,i)=>`
+    <div class="expert-item${i<3?" top3":""}">
+      <span class="expert-rank">${i===0?"🥇":i===1?"🥈":i===2?"🥉":"#"+(i+1)}</span>
+      <div class="expert-info">
+        <p class="expert-name">${r.name}
+          ${r.hp?'<span class="badge badge-hp">⚡ HP</span>':""}
+          ${r.family?'<span class="badge badge-fam">Family</span>':""}
+          ${r.park==="epu"?'<span class="badge badge-new">✨ New</span>':""}
+        </p>
+        <p class="expert-sub">${parkLabel(r.park)} · ${getLandName(r.land)} · ~${r.wait}m avg wait</p>
+      </div>
+      <div class="expert-thrill">
+        <p style="color:${thrillColor(r.thrill)}">${r.thrill}/10</p>
+        <p>${thrillLabel(r.thrill)}</p>
+      </div>
+      <button class="btn" onclick="addToItinerary('${r.id}')">+</button>
+    </div>`).join("")||`<div class="empty"><p>No rides match current park filter</p></div>`;
+}
+function renderExpertStats(){
+  const pr=r=>state.park==="both"||r.park===state.park;
+  document.getElementById("expert-stats").innerHTML=[
+    ["Total Rides",RIDES.filter(pr).length],
+    ["HP Attractions",RIDES.filter(r=>pr(r)&&r.hp).length],
+    ["Thrill (8+)",RIDES.filter(r=>pr(r)&&r.thrill>=8).length],
+    ["Family Rides",RIDES.filter(r=>pr(r)&&r.family).length],
+    ["Water Rides",RIDES.filter(r=>pr(r)&&r.type==="water-ride").length],
+    ["Epic Universe",RIDES.filter(r=>r.park==="epu").length+" new"],
+  ].map(([k,v])=>`<div class="stat-card-mini"><p>${k}</p><p>${v}</p></div>`).join("");
+}
+
+// ==================== INIT ====================
+renderExplore();
+</script>
+</body>
+</html>
